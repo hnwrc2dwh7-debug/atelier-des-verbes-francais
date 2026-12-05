@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f8fc">
+  <title>Cartable — Mon agenda de devoirs</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#content">Aller au contenu</a>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar" aria-label="Navigation principale">
+      <a class="brand" href="#" data-view="overview">
+        <span class="brand-mark" data-icon="bag"></span>
+        <span>cartable<span class="brand-period">.</span><small>MON AGENDA DE DEVOIRS</small></span>
+      </a>
+      <nav class="navigation" aria-label="Espace de travail">
+        <p class="side-label">ESPACE DE TRAVAIL</p>
+        <button class="nav-link" data-view="overview"><span data-icon="grid"></span>Vue d’ensemble</button>
+        <button class="nav-link" data-view="tasks"><span data-icon="list"></span>Mes devoirs <span id="nav-count" class="nav-count"></span></button>
+        <button class="nav-link" data-view="calendar"><span data-icon="calendar"></span>Calendrier</button>
+      </nav>
+      <section class="subject-nav" aria-labelledby="subjects-label">
+        <div class="side-heading"><h2 class="side-label" id="subjects-label">MES MATIÈRES</h2><button class="icon-button subject-add" id="add-subject" type="button" aria-label="Ajouter une matière" title="Ajouter une matière"><span data-icon="plus"></span></button></div>
+        <div id="subjects"></div>
+      </section>
+      <div class="sidebar-footer">
+        <span class="local-icon" data-icon="shield"></span>
+        <span><strong>Mon espace personnel</strong><small>Enregistré sur cet appareil</small></span>
+      </div>
+    </aside>
+    <div class="sidebar-shade" id="sidebar-shade" hidden></div>
+
+    <main id="content" class="main">
+      <header class="topbar">
+        <div class="topbar-title">
+          <button type="button" class="icon-button mobile-toggle" id="mobile-toggle" aria-label="Ouvrir la navigation" aria-expanded="false" aria-controls="sidebar"><span data-icon="menu"></span></button>
+          <span class="topbar-icon" data-icon="grid" id="topbar-icon"></span>
+          <span id="view-title">Vue d’ensemble</span>
+        </div>
+        <button class="button primary add-task" type="button" id="add-task"><span data-icon="plus"></span>Nouveau devoir</button>
+      </header>
+
+      <section class="hero" id="hero" aria-labelledby="hero-title">
+        <div class="hero-art" aria-hidden="true">
+          <div class="orbit"></div><span class="star star-one">✦</span><span class="star star-two">✦</span><span class="star star-three">✧</span>
+          <div class="notebook"><div class="notebook-label"><span>MON CAHIER</span><strong>Devoirs</strong><i></i></div></div>
+          <div class="sticky"><span data-icon="check"></span></div><div class="pencil"></div>
+        </div>
+        <div class="hero-content">
+          <p class="hero-date"><span data-icon="calendar"></span><span id="today-label"></span><span class="hero-grade">4e</span></p>
+          <h1 id="hero-title">Mon agenda<span>.</span></h1>
+          <p>Mes devoirs, mes leçons et mes échéances.</p>
+        </div>
+      </section>
+
+      <section class="stats" id="stats" aria-label="Suivi des devoirs">
+        <button class="stat" type="button" data-stat="open">
+          <span class="stat-icon violet" data-icon="list"></span>
+          <span class="stat-info"><span>À faire</span><strong id="open-count">0</strong></span>
+          <span class="stat-arrow" data-icon="arrow"></span>
+        </button>
+        <button class="stat" type="button" data-stat="week">
+          <span class="stat-icon amber" data-icon="calendar"></span>
+          <span class="stat-info"><span>Cette semaine</span><strong id="week-count">0</strong></span>
+          <span class="stat-arrow" data-icon="arrow"></span>
+        </button>
+        <button class="stat" type="button" data-stat="done">
+          <span class="stat-icon mint" data-icon="check-circle"></span>
+          <span class="stat-info"><span>Terminés</span><strong id="done-count">0</strong></span>
+          <span class="stat-progress"><span id="progress-value">0 %</span><span class="progress-track"><span id="progress-fill"></span></span></span>
+        </button>
+      </section>
+
+      <div class="workspace" id="workspace">
+        <section class="panel task-panel" aria-labelledby="tasks-title">
+          <div class="panel-header task-header">
+            <div class="panel-title"><span class="section-icon" data-icon="list"></span><h2 id="tasks-title">Mes devoirs</h2></div>
+            <label class="sort-control"><span data-icon="sort"></span><select id="sort" aria-label="Trier les devoirs"><option value="due">Échéance</option><option value="recent">Plus récents</option><option value="subject">Matière</option></select><span data-icon="chevron-down"></span></label>
+          </div>
+          <div class="filter-row">
+            <div class="filters" role="group" aria-label="Filtrer par état">
+              <button type="button" data-filter="all">Tous</button>
+              <button type="button" data-filter="open">À faire</button>
+              <button type="button" data-filter="done">Terminés</button>
+            </div>
+            <div class="detail-filters">
+              <select id="type-filter" aria-label="Filtrer par type"><option value="">Tous les types</option><option value="exercise">Exercices</option><option value="lesson">Leçon</option><option value="both">Leçon et exercices</option><option value="assessment">Contrôle</option><option value="project">Projet ou exposé</option><option value="other">Autre</option></select>
+              <select id="difficulty-filter" aria-label="Filtrer par difficulté"><option value="">Difficulté</option><option value="easy">Facile</option><option value="medium">Moyen</option><option value="hard">Difficile</option></select>
+            </div>
+          </div>
+          <button type="button" class="clear-filter" id="clear-filter" hidden></button>
+          <ul class="task-list" id="task-list" tabindex="-1"></ul>
+          <div class="empty-state" id="empty-state" hidden>
+            <span class="empty-icon" data-icon="list"></span>
+            <strong id="empty-title"></strong>
+            <p id="empty-text"></p>
+          </div>
+          <div class="demo-footer" id="demo-footer" hidden><span>Devoirs d’exemple</span><button type="button" id="remove-examples">Retirer les exemples</button></div>
+        </section>
+
+        <section class="panel calendar-panel" id="calendar-panel" aria-labelledby="calendar-title">
+          <div class="panel-header calendar-header"><div class="panel-title"><span class="section-icon" data-icon="calendar"></span><h2 id="calendar-title">Calendrier</h2></div><button class="icon-button calendar-today" id="jump-today" type="button" aria-label="Revenir à aujourd’hui" title="Revenir à aujourd’hui"><span data-icon="target"></span></button></div>
+          <div class="calendar-body">
+            <div class="month-nav"><button type="button" id="prev-month" class="icon-button" aria-label="Mois précédent"><span data-icon="chevron-left"></span></button><h3 id="month-label" aria-live="polite"></h3><button type="button" id="next-month" class="icon-button" aria-label="Mois suivant"><span data-icon="chevron-right"></span></button></div>
+            <div class="weekdays" aria-hidden="true"><span>Lun</span><span>Mar</span><span>Mer</span><span>Jeu</span><span>Ven</span><span>Sam</span><span>Dim</span></div>
+            <div class="calendar-grid" id="calendar-grid" aria-label="Jours du mois"></div>
+          </div>
+          <div class="calendar-legend"><span><i class="today-dot"></i>Aujourd’hui</span><span><i class="due-dot"></i>Devoir prévu</span></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="task-dialog" aria-labelledby="task-dialog-title">
+    <form id="task-form">
+      <div class="dialog-heading"><div><span class="section-icon" data-icon="list"></span><h2 id="task-dialog-title">Nouveau devoir</h2></div><button type="button" class="icon-button" data-close aria-label="Fermer"><span data-icon="x"></span></button></div>
+      <label>Titre <span class="required">*</span><input name="title" maxlength="100" placeholder="Par ex. exercices sur les fractions" required autofocus></label>
+      <div class="form-columns">
+        <label>Matière <span class="required">*</span><select name="subject" required></select></label>
+        <label>Date limite<input name="due" type="date" min="0001-01-01" max="9999-12-31"></label>
+      </div>
+      <div class="form-columns">
+        <label>Type de devoir<select name="type"><option value="exercise">Exercices</option><option value="lesson">Leçon</option><option value="both">Leçon et exercices</option><option value="assessment">Contrôle</option><option value="project">Projet ou exposé</option><option value="other">Autre</option></select></label>
+        <label>Difficulté<select name="difficulty"><option value="">À préciser</option><option value="easy">Facile</option><option value="medium">Moyen</option><option value="hard">Difficile</option></select></label>
+      </div>
+      <label>Notes<textarea name="notes" rows="3" maxlength="500" placeholder="Pages, consignes ou matériel à prévoir…"></textarea></label>
+      <div class="dialog-actions"><button type="button" class="button secondary" data-close>Annuler</button><button type="submit" class="button primary" id="save-task">Ajouter le devoir</button></div>
+    </form>
+  </dialog>
+  <dialog id="preview-dialog" aria-labelledby="preview-title">
+    <div class="preview-content">
+      <div class="dialog-heading"><div><span class="section-icon" data-icon="book"></span><h2>Aperçu du devoir</h2></div><button type="button" class="icon-button" data-close aria-label="Fermer"><span data-icon="x"></span></button></div>
+      <h3 id="preview-title"></h3>
+      <dl class="preview-details" id="preview-details"></dl>
+      <div id="preview-notes-block" hidden><h4>Notes</h4><p id="preview-notes"></p></div>
+      <div class="dialog-actions"><button type="button" class="button secondary" id="preview-edit"><span data-icon="edit"></span>Modifier</button><button type="button" class="button primary" id="preview-toggle"><span data-icon="check"></span><span></span></button></div>
+    </div>
+  </dialog>
+  <dialog id="subject-dialog" aria-labelledby="subject-dialog-title">
+    <form id="subject-form">
+      <div class="dialog-heading"><div><span class="section-icon" data-icon="book"></span><h2 id="subject-dialog-title">Nouvelle matière</h2></div><button type="button" class="icon-button" data-close aria-label="Fermer"><span data-icon="x"></span></button></div>
+      <label>Nom <span class="required">*</span><input name="name" maxlength="35" placeholder="Par ex. Géographie" required autofocus></label>
+      <fieldset><legend>Couleur</legend><div class="swatches" id="swatches"></div></fieldset>
+      <div class="dialog-actions"><button type="button" class="button secondary" data-close>Annuler</button><button type="submit" class="button primary">Ajouter la matière</button></div>
+    </form>
+  </dialog>
+  <dialog id="delete-dialog" aria-labelledby="delete-title">
+    <form id="delete-form">
+      <div class="dialog-heading"><div><span class="section-icon danger-icon" data-icon="trash"></span><h2 id="delete-title">Supprimer ce devoir ?</h2></div><button type="button" class="icon-button" data-close aria-label="Fermer"><span data-icon="x"></span></button></div>
+      <p id="delete-description"></p>
+      <div class="dialog-actions"><button type="button" class="button secondary" data-close autofocus>Annuler</button><button type="submit" class="button danger">Supprimer</button></div>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status" hidden></div>
+</body>
+</html>
